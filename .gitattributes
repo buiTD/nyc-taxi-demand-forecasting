@@ -1,0 +1,10 @@
+* text=auto eol=lf
+
+# Linguist: count SQL/docs as documentation, not generated vendored code
+*.sql linguist-detectable=true
+docs/** linguist-documentation=true
+
+# Large artifacts stay out of git (data/ is gitignored; fetched from NYC TLC).
+# Small CI fixtures under tests/fixtures/ are committed normally.
+# *.parquet filter=lfs diff=lfs merge=lfs -text
+# *.npy filter=lfs diff=lfs merge=lfs -text

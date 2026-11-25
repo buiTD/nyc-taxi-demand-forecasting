@@ -1,0 +1,19 @@
+# Data & model artifacts (large) — small CI fixtures are committed explicitly
+data/
+*.parquet
+!tests/fixtures/*.parquet
+
+# Python / virtual env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Secrets / local env
+.env
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/

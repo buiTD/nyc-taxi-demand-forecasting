@@ -1,0 +1,15 @@
+# Docker image only packages src/ + environment; model/history mounted at runtime
+data/
+.venv/
+.git/
+.github/
+reports/
+tests/
+docs/
+scripts/
+configs/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.env
