@@ -36,7 +36,7 @@ the wording and project-specific rules below are original to this repository.
   simulator fleet/trip conservation, `forecast-reposition` ratio allocation):
   red tests before implementation.
 - State a short plan with a verify step per item for multi-step work.
-- Before committing run: `ruff check`, `ruff format --check`, `pytest` (>=1 test).
+- Before committing, run the pre-commit checks in [docs/commit-convention.md](docs/commit-convention.md).
   Keep `main` CI green; fix forward promptly.
 
 ## Project hard rules
@@ -51,4 +51,4 @@ the wording and project-specific rules below are original to this repository.
   same assumptions**, never absolute real-world claims. Disclose that `F0` is an experimental
   design parameter estimated from the held-out exploration tier, that `tau_intra = 2 min` is an
   assumption, and distinguish calendar-day dispersion from Monte Carlo seed-CI. Never label a
-  demo "production-scale". See the Limitations section of `README.md` and `docs/model_card.md`.
+  demo "production-scale". See the Limitations section of `README.md` and `docs/model_card.md` (both written at W7).
