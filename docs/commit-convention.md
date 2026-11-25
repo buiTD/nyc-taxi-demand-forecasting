@@ -22,10 +22,10 @@ docs(release): finalize v1.0.0 readme and limitations
 ```
 
 Mỗi commit chứa một thay đổi logic. Trước khi commit:
-- `uv run ruff check`, `uv run ruff format --check`, `uv run pytest` xanh 100%; đọc diff và chạy `git diff --check`. (Local cần `--system-certs` sau `uv` do proxy CA.) `pytest` chỉ áp dụng khi `src/`/`tests/` đã có code — test đầu tiên ra đời ở W1.9; trước đó chưa có test để chạy.
+- `uv run ruff check`, `uv run ruff format --check`, `uv run pytest` (khi đã có test) xanh 100%; đọc diff và chạy `git diff --check`. (Local cần `--system-certs` sau `uv` do proxy CA.)
 - Không đưa secret, `.env`, file sinh ra vào commit. Dữ liệu lớn (`data/`, `*.parquet`, model `*.txt`) không commit vào git — tải từ NYC TLC bằng `scripts/download_data.py`; chỉ fixture nhỏ `tests/fixtures/` (< 1 MB) được commit.
 - File toán lõi (metric, Ridge nghiệm đóng, splitter, leakage, bảo toàn simulator): áp dụng test-first (viết test trước, code sau) và review kỹ trước khi commit.
-- Summary trung thực: không ghi `production-scale` khi mới demo; không claim hiệu quả tuyệt đối ngoài thực địa cho KPI simulator (chỉ so sánh tương đối giữa các policy); đổi claim thực nghiệm phải kèm cập nhật Limitations trong `README.md` / `docs/model_card.md` (viết ở W7).
+- Summary trung thực: không ghi `production-scale` khi mới demo; không claim hiệu quả tuyệt đối ngoài thực địa cho KPI simulator (chỉ so sánh tương đối giữa các policy); đổi claim thực nghiệm phải kèm cập nhật Limitations trong `README.md` / `docs/model_card.md`.
 
 Breaking change: thêm `!` sau type/scope và footer `BREAKING CHANGE:` giải thích cách nâng cấp.
 

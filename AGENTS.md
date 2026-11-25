@@ -51,4 +51,4 @@ the wording and project-specific rules below are original to this repository.
   same assumptions**, never absolute real-world claims. Disclose that `F0` is an experimental
   design parameter estimated from the held-out exploration tier, that `tau_intra = 2 min` is an
   assumption, and distinguish calendar-day dispersion from Monte Carlo seed-CI. Never label a
-  demo "production-scale". See the Limitations section of `README.md` and `docs/model_card.md` (both written at W7).
+  demo "production-scale". See the Limitations section of `README.md` and `docs/model_card.md`.
