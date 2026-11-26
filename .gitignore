@@ -1,5 +1,5 @@
 # Data & model artifacts (large) — small CI fixtures are committed explicitly
-data/
+/data/
 *.parquet
 !tests/fixtures/*.parquet
 

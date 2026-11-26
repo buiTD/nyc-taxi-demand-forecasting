@@ -1,0 +1,64 @@
+{
+  "source_months": [
+    "2026-07",
+    "2026-08",
+    "2026-09"
+  ],
+  "window": {
+    "start": "2026-07-01 00:00:00",
+    "end": "2026-10-01 00:00:00"
+  },
+  "per_month": {
+    "2026-07": {
+      "n_raw": 3530109,
+      "rules": {
+        "timestamp_out_of_range": 8,
+        "invalid_duration": 43059,
+        "invalid_distance": 128397,
+        "non_positive_fare": 16969,
+        "invalid_zone": 27860
+      },
+      "n_dropped_unique": 209799,
+      "n_clean": 3320310
+    },
+    "2026-08": {
+      "n_raw": 3336716,
+      "rules": {
+        "timestamp_out_of_range": 1,
+        "invalid_duration": 43837,
+        "invalid_distance": 119112,
+        "non_positive_fare": 17289,
+        "invalid_zone": 26773
+      },
+      "n_dropped_unique": 196123,
+      "n_clean": 3140593
+    },
+    "2026-09": {
+      "n_raw": 3876044,
+      "rules": {
+        "timestamp_out_of_range": 20,
+        "invalid_duration": 48836,
+        "invalid_distance": 147220,
+        "non_positive_fare": 16600,
+        "invalid_zone": 25940
+      },
+      "n_dropped_unique": 232770,
+      "n_clean": 3643274
+    }
+  },
+  "total": {
+    "n_raw": 10742869,
+    "n_dropped_unique": 638692,
+    "n_clean": 10104177
+  },
+  "grid": {
+    "n_zones": 263,
+    "n_hours": 2208,
+    "rows": 580704
+  },
+  "invariants": {
+    "rows_eq_zones_x_hours": true,
+    "sum_y_eq_n_clean": true,
+    "n_raw_eq_clean_plus_dropped": true
+  }
+}
