@@ -13,10 +13,7 @@ MAX_DISTANCE_MI = 200.0
 
 _RULE_EXPR = {
     "timestamp_out_of_range": "pickup < TIMESTAMP '{start}' OR pickup >= TIMESTAMP '{end}'",
-    "invalid_duration": (
-        "dropoff < pickup OR date_diff('second', pickup, dropoff) <= 0 "
-        "OR date_diff('second', pickup, dropoff) > {max_dur}"
-    ),
+    "invalid_duration": "dropoff < pickup OR dur_s <= 0 OR dur_s > {max_dur}",
     "invalid_distance": "distance <= 0 OR distance > {max_dist}",
     "non_positive_fare": "fare <= 0 OR total <= 0",
     "invalid_zone": (
@@ -31,6 +28,7 @@ def _flagged_union(months: dict[str, Path], start: str, end: str) -> str:
     selects = [
         f"SELECT '{month}' AS source_month, "
         "tpep_pickup_datetime AS pickup, tpep_dropoff_datetime AS dropoff, "
+        "date_diff('second', tpep_pickup_datetime, tpep_dropoff_datetime) AS dur_s, "
         "trip_distance AS distance, fare_amount AS fare, total_amount AS total, "
         f"PULocationID AS pu, DOLocationID AS do_ FROM read_parquet('{path.as_posix()}')"
         for month, path in months.items()
@@ -48,7 +46,7 @@ def _flagged_union(months: dict[str, Path], start: str, end: str) -> str:
         f"({expr.format(**fmt)}) AS f_{name}" for name, expr in _RULE_EXPR.items()
     )
     return (
-        "CREATE TEMP TABLE flagged AS\n"
+        "CREATE OR REPLACE TEMP TABLE flagged AS\n"
         "SELECT source_month, pu, date_trunc('hour', pickup) AS ts,\n  "
         + flags
         + f"\nFROM ({union})"
@@ -67,6 +65,10 @@ def build_demand_grid(
     The grid is the Cartesian product of valid zones and every hour in [start, end),
     zero-filled where no clean trip exists. Caller exports ``demand`` and asserts the
     three conservation invariants returned in ``quality['invariants']``.
+
+    Timestamps are NYC local clock time (naive, no time zone). [start, end) must not
+    cross a daylight-saving transition, or the repeated fall-back hour collapses into
+    one bucket and the hourly grid miscounts.
     """
     con.execute(_flagged_union(months, start, end))
     rule_names = list(_RULE_EXPR)
@@ -97,20 +99,20 @@ def build_demand_grid(
     tot_clean = tot_raw - tot_drop
 
     con.execute(
-        f"CREATE TEMP TABLE clean_hourly AS SELECT pu AS zone_id, ts, COUNT(*) AS y "
+        f"CREATE OR REPLACE TEMP TABLE clean_hourly AS SELECT pu AS zone_id, ts, COUNT(*) AS y "
         f"FROM flagged WHERE NOT ({any_flag}) GROUP BY pu, ts"
     )
     con.execute(
-        f"CREATE TEMP TABLE zones AS SELECT CAST(LocationID AS INTEGER) AS zone_id, "
+        f"CREATE OR REPLACE TEMP TABLE zones AS SELECT CAST(LocationID AS INTEGER) AS zone_id, "
         f"Borough AS borough FROM read_csv('{lookup.as_posix()}', header=true) "
         f"WHERE LocationID BETWEEN {ZONE_MIN} AND {ZONE_MAX}"
     )
     con.execute(
-        f"CREATE TEMP TABLE hours AS SELECT unnest(generate_series("
+        f"CREATE OR REPLACE TEMP TABLE hours AS SELECT unnest(generate_series("
         f"TIMESTAMP '{start}', TIMESTAMP '{end}' - INTERVAL 1 HOUR, INTERVAL 1 HOUR)) AS ts"
     )
     con.execute(
-        "CREATE TEMP TABLE demand AS SELECT z.zone_id, z.borough, h.ts, "
+        "CREATE OR REPLACE TEMP TABLE demand AS SELECT z.zone_id, z.borough, h.ts, "
         "CAST(COALESCE(c.y, 0) AS INTEGER) AS y FROM zones z CROSS JOIN hours h "
         "LEFT JOIN clean_hourly c ON c.zone_id = z.zone_id AND c.ts = h.ts"
     )

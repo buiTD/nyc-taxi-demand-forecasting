@@ -15,7 +15,10 @@ LOOKUP_URL = f"{BASE_URL}/misc/taxi_zone_lookup.csv"
 def remote_size(url: str) -> int | None:
     """Return Content-Length from a HEAD request, or None if unavailable."""
     proc = subprocess.run(
-        ["curl", "-fsSI", url], capture_output=True, text=True, check=False
+        ["curl", "-fsSI", "--connect-timeout", "10", "--max-time", "30", url],
+        capture_output=True,
+        text=True,
+        check=False,
     )
     if proc.returncode != 0:
         return None
@@ -36,7 +39,21 @@ def fetch(url: str, dest: Path) -> str:
         return "skip"
     tmp = dest.with_suffix(dest.suffix + ".part")
     proc = subprocess.run(
-        ["curl", "-fsSL", "--retry", "3", "--retry-delay", "2", "-o", str(tmp), url],
+        [
+            "curl",
+            "-fsSL",
+            "--retry",
+            "3",
+            "--retry-delay",
+            "2",
+            "--connect-timeout",
+            "10",
+            "--max-time",
+            "600",
+            "-o",
+            str(tmp),
+            url,
+        ],
         check=False,
     )
     if proc.returncode != 0:
