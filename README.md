@@ -6,7 +6,7 @@ End-to-end forecasting of NYC yellow-taxi pickup demand at `zone × hour` resolu
 
 **Core question.** How much does a learned forecaster improve demand accuracy over strong time-series baselines under a leak-free rolling-origin evaluation — and does that accuracy gain translate into shorter passenger waits and higher service rates in a fleet-dispatch simulation?
 
-**Data.** NYC TLC Yellow Taxi trip records, three consecutive months (2026-07 → 2026-09), aggregated to a complete `zone × hour` grid (263 valid taxi zones, zero-filled). Since mid-2016 TLC publishes taxi-zone IDs rather than GPS coordinates, all spatial modeling is zone-level. The pipeline runs out-of-core in DuckDB to fit an 8 GB machine.
+**Data.** NYC TLC Yellow Taxi trip records, three consecutive months (2026-07 → 2026-09), aggregated to a complete `zone × hour` grid (263 valid taxi zones, zero-filled). Since mid-2016 TLC publishes taxi-zone IDs rather than GPS coordinates, all spatial modeling is zone-level. Timestamps are NYC local clock time (no time zone); the chosen window avoids daylight-saving transitions so every hour maps to exactly one grid bucket. The pipeline runs out-of-core in DuckDB to fit an 8 GB machine.
 
 **Target.** Pickup count `y[z, t]` for the next hour, at every zone. Forecasts are clipped to `max(0, ŷ)` before scoring.
 
