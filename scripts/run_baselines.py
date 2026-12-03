@@ -77,8 +77,10 @@ def benchmark(grid: pd.DataFrame, split: Split) -> dict:
     }
     for record in [*folds, overall]:
         for scores in record["metrics"].values():
-            assert all(np.isfinite(value) for value in scores.values())
-            assert scores["wape"] >= 0
+            assert np.isfinite(scores["mae"]) and np.isfinite(scores["bias"])
+            assert scores["wape"] >= 0 or (
+                record["sum_y"] == 0 and np.isnan(scores["wape"])
+            )
 
     return {
         "metadata": {

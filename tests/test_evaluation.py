@@ -100,3 +100,8 @@ def test_empty_metrics_are_nan() -> None:
     assert math.isnan(wape(empty, empty))
     assert math.isnan(mae(empty, empty))
     assert math.isnan(bias(empty, empty))
+
+
+def test_exact_minimum_window_raises() -> None:
+    with pytest.raises(ValueError):
+        rolling_origin_split(datetime(2026, 8, 20), END)

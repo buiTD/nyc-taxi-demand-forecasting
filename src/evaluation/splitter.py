@@ -42,7 +42,7 @@ def rolling_origin_split(start: datetime, end: datetime, n_folds: int = 4) -> Sp
 
     heldout_start = end - timedelta(days=HELDOUT_DAYS)
     cv_start = heldout_start - timedelta(days=n_folds * FOLD_DAYS)
-    if cv_start < start:
+    if cv_start <= start:
         raise ValueError("not enough history for held-out and CV folds")
 
     folds = []
