@@ -11,11 +11,21 @@ ZONE_MAX = 263
 MAX_DURATION_S = 21600
 MAX_DISTANCE_MI = 200.0
 
+
+def _sql_str(value: str) -> str:
+    return value.replace("'", "''")
+
+
 _RULE_EXPR = {
-    "timestamp_out_of_range": "pickup < TIMESTAMP '{start}' OR pickup >= TIMESTAMP '{end}'",
-    "invalid_duration": "dropoff < pickup OR dur_s <= 0 OR dur_s > {max_dur}",
-    "invalid_distance": "distance <= 0 OR distance > {max_dist}",
-    "non_positive_fare": "fare <= 0 OR total <= 0",
+    "timestamp_out_of_range": (
+        "pickup IS NULL OR pickup < TIMESTAMP '{start}' OR pickup >= TIMESTAMP '{end}'"
+    ),
+    "invalid_duration": (
+        "dropoff IS NULL OR dur_s IS NULL OR dropoff < pickup "
+        "OR dur_s <= 0 OR dur_s > {max_dur}"
+    ),
+    "invalid_distance": "distance IS NULL OR distance <= 0 OR distance > {max_dist}",
+    "non_positive_fare": "fare IS NULL OR total IS NULL OR fare <= 0 OR total <= 0",
     "invalid_zone": (
         "pu IS NULL OR do_ IS NULL "
         "OR pu NOT BETWEEN {zmin} AND {zmax} OR do_ NOT BETWEEN {zmin} AND {zmax}"
@@ -26,17 +36,17 @@ _RULE_EXPR = {
 def _flagged_union(months: dict[str, Path], start: str, end: str) -> str:
     """Build SQL that unions the monthly parquet files with per-rule boolean flags."""
     selects = [
-        f"SELECT '{month}' AS source_month, "
+        f"SELECT '{_sql_str(month)}' AS source_month, "
         "tpep_pickup_datetime AS pickup, tpep_dropoff_datetime AS dropoff, "
         "date_diff('second', tpep_pickup_datetime, tpep_dropoff_datetime) AS dur_s, "
         "trip_distance AS distance, fare_amount AS fare, total_amount AS total, "
-        f"PULocationID AS pu, DOLocationID AS do_ FROM read_parquet('{path.as_posix()}')"
+        f"PULocationID AS pu, DOLocationID AS do_ FROM read_parquet('{_sql_str(path.as_posix())}')"
         for month, path in months.items()
     ]
     union = " UNION ALL ".join(selects)
     fmt = {
-        "start": start,
-        "end": end,
+        "start": _sql_str(start),
+        "end": _sql_str(end),
         "max_dur": MAX_DURATION_S,
         "max_dist": MAX_DISTANCE_MI,
         "zmin": ZONE_MIN,
@@ -104,7 +114,7 @@ def build_demand_grid(
     )
     con.execute(
         f"CREATE OR REPLACE TEMP TABLE zones AS SELECT CAST(LocationID AS INTEGER) AS zone_id, "
-        f"Borough AS borough FROM read_csv('{lookup.as_posix()}', header=true) "
+        f"Borough AS borough FROM read_csv('{_sql_str(lookup.as_posix())}', header=true) "
         f"WHERE LocationID BETWEEN {ZONE_MIN} AND {ZONE_MAX}"
     )
     con.execute(

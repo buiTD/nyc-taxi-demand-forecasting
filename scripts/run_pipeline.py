@@ -43,7 +43,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    con.execute(f"COPY demand TO '{args.out.as_posix()}' (FORMAT PARQUET)")
+    out_sql = args.out.as_posix().replace("'", "''")
+    con.execute(f"COPY demand TO '{out_sql}' (FORMAT PARQUET)")
     args.quality.parent.mkdir(parents=True, exist_ok=True)
     args.quality.write_text(json.dumps(quality, indent=2))
 
