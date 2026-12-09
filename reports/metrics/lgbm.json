@@ -1,0 +1,82 @@
+{
+  "metadata": {
+    "model": "lightgbm",
+    "start": "2026-07-01 00:00:00",
+    "end": "2026-10-01 00:00:00",
+    "heldout_start": "2026-09-17 00:00:00",
+    "n_folds": 4,
+    "num_boost_round": 1500,
+    "clipping": "max(0, pred)",
+    "params": {
+      "objective": "regression",
+      "metric": "l1",
+      "learning_rate": 0.05,
+      "num_leaves": 63,
+      "min_data_in_leaf": 200,
+      "feature_fraction": 0.9,
+      "bagging_fraction": 0.9,
+      "bagging_freq": 1,
+      "verbosity": -1,
+      "num_threads": 2
+    },
+    "source": "data/processed/processed_demand.parquet"
+  },
+  "folds": [
+    {
+      "fold": 1,
+      "eval_start": "2026-08-20 00:00:00",
+      "eval_end": "2026-08-27 00:00:00",
+      "n_fit": 227232,
+      "n_inner_val": 44184,
+      "n_eval": 44184,
+      "best_iteration": 713,
+      "metrics": {
+        "wape": 0.19244300018966226,
+        "mae": 2.9061706675618058,
+        "bias": 0.6227620662544261
+      }
+    },
+    {
+      "fold": 2,
+      "eval_start": "2026-08-27 00:00:00",
+      "eval_end": "2026-09-03 00:00:00",
+      "n_fit": 271416,
+      "n_inner_val": 44184,
+      "n_eval": 44184,
+      "best_iteration": 838,
+      "metrics": {
+        "wape": 0.17932503731130972,
+        "mae": 2.905565623558661,
+        "bias": -0.2300617758520789
+      }
+    },
+    {
+      "fold": 3,
+      "eval_start": "2026-09-03 00:00:00",
+      "eval_end": "2026-09-10 00:00:00",
+      "n_fit": 315600,
+      "n_inner_val": 44184,
+      "n_eval": 44184,
+      "best_iteration": 1448,
+      "metrics": {
+        "wape": 0.18521099199371002,
+        "mae": 3.1187998525516956,
+        "bias": -0.31095306085428487
+      }
+    },
+    {
+      "fold": 4,
+      "eval_start": "2026-09-10 00:00:00",
+      "eval_end": "2026-09-17 00:00:00",
+      "n_fit": 359784,
+      "n_inner_val": 44184,
+      "n_eval": 44184,
+      "best_iteration": 751,
+      "metrics": {
+        "wape": 0.18442260300547744,
+        "mae": 3.824794725490092,
+        "bias": -1.1494950535919657
+      }
+    }
+  ]
+}
