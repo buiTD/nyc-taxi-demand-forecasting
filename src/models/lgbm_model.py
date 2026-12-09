@@ -19,6 +19,9 @@ DEFAULT_PARAMS = {
     "bagging_freq": 1,
     "verbosity": -1,
     "num_threads": 2,
+    "seed": 42,
+    "bagging_seed": 42,
+    "feature_fraction_seed": 42,
 }
 
 

@@ -36,3 +36,11 @@ def bias(y_true: np.ndarray, y_pred: np.ndarray) -> float:
     if true.size == 0:
         return float("nan")
     return float((pred - true).mean())
+
+
+def rmse(y_true: np.ndarray, y_pred: np.ndarray) -> float:
+    """Root mean squared error after clipping; supplement, not the headline."""
+    true, pred = _prepare(y_true, y_pred)
+    if true.size == 0:
+        return float("nan")
+    return float(np.sqrt(np.mean((true - pred) ** 2)))

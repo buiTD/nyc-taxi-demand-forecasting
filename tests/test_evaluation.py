@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 import numpy as np
 import pytest
 
-from src.evaluation.metrics import bias, mae, wape
+from src.evaluation.metrics import bias, mae, rmse, wape
 from src.evaluation.splitter import rolling_origin_split
 
 START = datetime(2026, 7, 1)
@@ -105,3 +105,8 @@ def test_empty_metrics_are_nan() -> None:
 def test_exact_minimum_window_raises() -> None:
     with pytest.raises(ValueError):
         rolling_origin_split(datetime(2026, 8, 20), END)
+
+
+def test_rmse_clips_and_values() -> None:
+    assert rmse([3.0, 0.0], [-1.0, 4.0]) == pytest.approx(np.sqrt(12.5))
+    assert math.isnan(rmse(np.array([]), np.array([])))
