@@ -8,6 +8,8 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
+from src.evaluation.splitter import Split
+
 DEFAULT_PARAMS = {
     "objective": "regression",
     "metric": "l1",
@@ -95,3 +97,39 @@ def add_zone_mean(
         df["zone_mean"] = df["zone_id"].map(means).astype("float32")
         out.append(df)
     return out
+
+
+def lightgbm_cv_predictions(
+    clean: pd.DataFrame, split: Split, num_boost_round: int = 1500
+) -> tuple[pd.DataFrame, list[int]]:
+    """Train LightGBM per Development fold; return eval predictions + best_iters.
+
+    ``clean`` must already carry features and a categorical ``borough`` column.
+    The held-out window is never touched.
+    """
+    records = []
+    best_iters = []
+    for fold in split.folds:
+        train = clean[clean["ts"] < fold.eval_start]
+        eval_df = clean[
+            (clean["ts"] >= fold.eval_start) & (clean["ts"] < fold.eval_end)
+        ]
+        fit_part, inner_val = split_inner_val(train, fold.eval_start)
+        fit_part, inner_val, eval_l = add_zone_mean(
+            fit_part, [fit_part, inner_val, eval_df]
+        )
+        model = LGBMForecaster(
+            num_boost_round=num_boost_round, categorical_feature=["zone_id", "borough"]
+        ).fit(
+            fit_part.drop(columns=["ts", "y"]),
+            fit_part["y"].to_numpy(),
+            inner_val.drop(columns=["ts", "y"]),
+            inner_val["y"].to_numpy(),
+        )
+        ctx = eval_l[
+            ["zone_id", "ts", "borough", "y", "hour", "is_weekend", "is_holiday"]
+        ].copy()
+        ctx["pred"] = model.predict(eval_l.drop(columns=["ts", "y"]))
+        records.append(ctx)
+        best_iters.append(int(model.best_iteration_))
+    return pd.concat(records, ignore_index=True), best_iters
