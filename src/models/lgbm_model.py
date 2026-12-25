@@ -46,27 +46,31 @@ class LGBMForecaster:
         self,
         X_fit: pd.DataFrame,
         y_fit: np.ndarray,
-        X_val: pd.DataFrame,
-        y_val: np.ndarray,
+        X_val: pd.DataFrame | None = None,
+        y_val: np.ndarray | None = None,
     ) -> LGBMForecaster:
         dtrain = lgb.Dataset(
             X_fit, label=y_fit, categorical_feature=self.categorical_feature
         )
-        dval = lgb.Dataset(
-            X_val,
-            label=y_val,
-            reference=dtrain,
-            categorical_feature=self.categorical_feature,
-        )
+        valid_sets = []
+        callbacks = [lgb.log_evaluation(0)]
+        if X_val is not None and self.early_stopping_rounds:
+            dval = lgb.Dataset(
+                X_val,
+                label=y_val,
+                reference=dtrain,
+                categorical_feature=self.categorical_feature,
+            )
+            valid_sets = [dval]
+            callbacks.append(
+                lgb.early_stopping(self.early_stopping_rounds, verbose=False)
+            )
         self._booster = lgb.train(
             self.params,
             dtrain,
             num_boost_round=self.num_boost_round,
-            valid_sets=[dval],
-            callbacks=[
-                lgb.early_stopping(self.early_stopping_rounds, verbose=False),
-                lgb.log_evaluation(0),
-            ],
+            valid_sets=valid_sets,
+            callbacks=callbacks,
         )
         self.best_iteration_ = self._booster.best_iteration or self.num_boost_round
         return self
