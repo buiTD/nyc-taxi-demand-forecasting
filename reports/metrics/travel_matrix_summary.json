@@ -1,0 +1,46 @@
+{
+  "source_months": [
+    "2026-07",
+    "2026-08",
+    "2026-09"
+  ],
+  "window": {
+    "start": "2026-07-01 00:00:00",
+    "heldout_start": "2026-09-17 00:00:00",
+    "dev_hours": 1872
+  },
+  "tau_intra_min": 2.0,
+  "min_pair_trips": 5,
+  "min_bucket_trips": 20,
+  "dev_stats": {
+    "n_dev_trips": 8332111,
+    "n_zones": 263,
+    "mean_trips_per_hour": 4450.913995726496,
+    "median_trip_min": 14.516666666666667,
+    "cross_borough_median_min": 30.516666666666666,
+    "f_guess": 1225.2377138235993
+  },
+  "travel_matrix": {
+    "rows": 69169,
+    "sources": {
+      "direct": 24140,
+      "borough_pair": 44986,
+      "global": 43
+    }
+  },
+  "dest_distribution": {
+    "rows": 139020,
+    "n_cells": 1315,
+    "sources": {
+      "zone_bucket": 1146,
+      "zone": 154,
+      "global": 15
+    }
+  },
+  "invariants": {
+    "travel_rows_eq_zones_sq": true,
+    "travel_all_positive_finite": true,
+    "dest_covers_all_zone_buckets": true,
+    "dest_probs_sum_to_one": true
+  }
+}
