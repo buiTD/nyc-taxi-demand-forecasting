@@ -1,0 +1,38 @@
+{
+  "metadata": {
+    "model": "lightgbm",
+    "frozen": true,
+    "protocol": "fit on Development before inner_val; inner_val = last 7 days of Development for early stopping; no refit; held-out scored once",
+    "start": "2026-07-01 00:00:00",
+    "end": "2026-10-01 00:00:00",
+    "heldout_start": "2026-09-17 00:00:00",
+    "best_iteration": 1500,
+    "n_fit": 403968,
+    "n_inner_val": 44184,
+    "n_heldout": 88368,
+    "num_boost_round": 1500,
+    "clipping": "max(0, pred)",
+    "params": {
+      "objective": "regression",
+      "metric": "l1",
+      "learning_rate": 0.05,
+      "num_leaves": 63,
+      "min_data_in_leaf": 200,
+      "feature_fraction": 0.9,
+      "bagging_fraction": 0.9,
+      "bagging_freq": 1,
+      "verbosity": -1,
+      "num_threads": 2,
+      "seed": 42,
+      "bagging_seed": 42,
+      "feature_fraction_seed": 42
+    },
+    "source": "data/processed/processed_demand.parquet"
+  },
+  "metrics": {
+    "wape": 0.17110651937002977,
+    "mae": 3.4312425918202427,
+    "bias": -0.3097008157389979,
+    "rmse": 9.9970979272902
+  }
+}

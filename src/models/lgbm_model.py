@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import lightgbm as lgb
 import numpy as np
@@ -78,6 +79,10 @@ class LGBMForecaster:
     def predict(self, X: pd.DataFrame) -> np.ndarray:
         pred = self._booster.predict(X, num_iteration=self.best_iteration_)
         return np.maximum(pred, 0.0)
+
+    def save_model(self, path: str | Path) -> None:
+        """Persist the frozen booster up to the early-stopped best iteration."""
+        self._booster.save_model(str(path), num_iteration=self.best_iteration_)
 
 
 def split_inner_val(

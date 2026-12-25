@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+from pathlib import Path
 
+import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
@@ -66,3 +68,18 @@ def test_predict_clips_negative() -> None:
 
     assert (pred >= 0).all()
     assert 1 <= model.best_iteration_ <= 30
+
+
+def test_save_model_roundtrip(tmp_path: Path) -> None:
+    rng = np.random.default_rng(1)
+    X = pd.DataFrame(rng.normal(size=(150, 3)), columns=["a", "b", "c"])
+    y = rng.normal(size=150)
+    model = LGBMForecaster(num_boost_round=20, early_stopping_rounds=5).fit(
+        X.iloc[:100], y[:100], X.iloc[100:], y[100:]
+    )
+
+    path = tmp_path / "model.txt"
+    model.save_model(path)
+    loaded = lgb.Booster(model_file=str(path))
+
+    np.testing.assert_allclose(np.maximum(loaded.predict(X), 0.0), model.predict(X))
